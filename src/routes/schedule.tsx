@@ -76,14 +76,14 @@ function Schedule() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-6">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <button className={btnGhost} onClick={() => setWeek(addDays(week, -7))} aria-label="Прошлая неделя">‹</button>
           <button className={btnGhost} onClick={() => setWeek(mondayOf(today))}>Сегодня</button>
           <button className={btnGhost} onClick={() => setWeek(addDays(week, 7))} aria-label="Следующая неделя">›</button>
           <h1 className="ml-2 text-2xl font-semibold tracking-tight">{fmt(days[0]!, { day: "numeric", month: "short" })} – {fmt(days[6]!, { day: "numeric", month: "long", year: "numeric" })}</h1>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex-wrap items-center gap-4">
           <div className="flex gap-3 text-xs text-muted-foreground">
             <span className="text-success">● Оплачено</span><span className="text-warning">● На проверке</span><span className="text-destructive">● Не оплачено</span>
           </div>
@@ -92,8 +92,8 @@ function Schedule() {
           {isTutor && <button className={btnPrimary} onClick={() => setDlg({ lesson: null, date: today })}>+ Занятие</button>}
         </div>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="grid grid-cols-[56px_repeat(7,1fr)] border-b border-border">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <div className="grid min-w-[760px] grid-cols-[56px_repeat(7,1fr)] border-b border-border">
           <div />
           {days.map((d, i) => (
             <div key={d} className="border-l border-border py-3 text-center">
@@ -102,7 +102,7 @@ function Schedule() {
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-[56px_repeat(7,1fr)]">
+       <div className="grid min-w-[760px] grid-cols-[56px_repeat(7,1fr)]">
           <div>{hours.map((h) => <div key={h} style={{ height: HOUR }} className="pr-2 pt-1 text-right text-[11px] text-muted-foreground">{`${h}:00`}</div>)}</div>
           {days.map((d) => (
             <div key={d} className="relative border-l border-border">
