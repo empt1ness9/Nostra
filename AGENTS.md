@@ -40,3 +40,6 @@ use the editor.
 - Shared top navigation lives in src/components/AppHeader.tsx rendered from __root; why: one header for every tutor page.
 - Tutor payment details, defaults and QR live in tutor_settings (readable by linked student/parent); QR images in the private "qr" storage bucket under <tutor_id>/, shown via signed URLs; why: workspace blocks public buckets.
 - Topics per student in topics table; homework is a field on lessons, students mark it via student_mark_homework; why: mockup's "темы и ДЗ" features.
+- Theme (dark default, `html.light` overrides in src/styles.css) and language (ru/en dictionary) live in src/lib/prefs.tsx, saved per device in localStorage; why: personal display preference, no account data.
+- Avatars: profiles.avatar holds "preset:<id>" (built-ins in src/components/Avatar.tsx) or a path in the private "avatars" bucket (<uid>/...), shown via signed URLs; why: workspace blocks public buckets.
+- Lesson drag-and-drop in the schedule uses moveLesson in rules.ts (15-min snap, 08–22 grid); why: tested move rule.

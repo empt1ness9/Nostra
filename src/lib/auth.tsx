@@ -8,13 +8,15 @@ interface AuthState {
   user: User | null;
   role: Role | null;
   name: string;
+  avatar: string;
+  refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
-const Ctx = createContext<AuthState>({ loading: true, user: null, role: null, name: "", signOut: async () => {} });
+const Ctx = createContext<AuthState>({ loading: true, user: null, role: null, name: "", avatar: "", refreshProfile: async () => {}, signOut: async () => {} });
 export const useAuth = () => useContext(Ctx);
 export const PENDING_TYPE_KEY = "nostra-account-type";
 
-async function loadRole(user: User): Promise<{ role: Role; name: string }> {
+async function loadRole(user: User): Promise<{ role: Role; name: string; avatar: string }> {
   const pending = localStorage.getItem(PENDING_TYPE_KEY);
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
   let role = (roles?.[0]?.role ?? "tutor") as Role;
@@ -27,18 +29,18 @@ async function loadRole(user: User): Promise<{ role: Role; name: string }> {
   } catch {
     // A failed role lookup must never leave the app stuck on the loading screen.
   }
-  const { data: prof } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const { data: prof } = await supabase.from("profiles").select("full_name, avatar").eq("id", user.id).maybeSingle();
   const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
-  return { role, name: prof?.full_name || meta["full_name"] || meta["name"] || user.email || "" };
+  return { role, avatar: prof?.avatar ?? "", name: prof?.full_name || meta["full_name"] || meta["name"] || user.email || "" };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<Omit<AuthState, "signOut">>({ loading: true, user: null, role: null, name: "" });
+  const [state, setState] = useState<Omit<AuthState, "signOut" | "refreshProfile">>({ loading: true, user: null, role: null, name: "", avatar: "" });
 
   useEffect(() => {
     let current: string | null = null;
     const apply = (user: User | null) => {
-      if (!user) { current = null; setState({ loading: false, user: null, role: null, name: "" }); return; }
+      if (!user) { current = null; setState({ loading: false, user: null, role: null, name: "", avatar: "" }); return; }
       if (current === user.id) return;
       current = user.id;
       setTimeout(() => {
@@ -50,5 +52,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  return <Ctx.Provider value={{ ...state, signOut: async () => { await supabase.auth.signOut(); } }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...state, refreshProfile: async () => { if (state.user) { const r = await loadRole(state.user); setState((p) => ({ ...p, ...r })); } }, signOut: async () => { await supabase.auth.signOut(); } }}>{children}</Ctx.Provider>;
 }

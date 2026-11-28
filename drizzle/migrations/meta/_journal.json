@@ -29,6 +29,13 @@
       "when": 1795809982195,
       "tag": "0003_fix_students_select_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795887781133,
+      "tag": "0004_profile_avatars",
+      "breakpoints": true
     }
   ]
 }

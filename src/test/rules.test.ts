@@ -45,3 +45,15 @@ describe("topics and monthly report", () => {
     expect(plusMinutes("16:30", 90)).toBe("18:00");
   });
 });
+
+import { moveLesson } from "@/lib/rules";
+describe("moveLesson (drag in schedule)", () => {
+  const l = { date: "2026-11-23", start_time: "16:00", end_time: "17:00" };
+  it("moves to another day and time, snapped to 15 minutes", () => {
+    expect(moveLesson(l, 2, 37)).toEqual({ date: "2026-11-25", start_time: "16:30", end_time: "17:30" });
+  });
+  it("keeps the lesson inside 08:00–22:00", () => {
+    expect(moveLesson(l, 0, 600)).toEqual({ date: "2026-11-23", start_time: "21:00", end_time: "22:00" });
+    expect(moveLesson(l, 0, -900).start_time).toBe("08:00");
+  });
+});

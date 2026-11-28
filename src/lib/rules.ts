@@ -85,3 +85,12 @@ export const plusMinutes = (t: string, add: number) => {
   const m = Math.min(minutes(t) + add, 23 * 60 + 59);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 };
+
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+/** Move a lesson by whole days and minutes (snapped to 15 min), keeping it inside the 08:00–22:00 grid. */
+export function moveLesson(l: { date: string; start_time: string; end_time: string }, dayShift: number, minuteShift: number) {
+  const len = minutes(l.end_time) - minutes(l.start_time);
+  const snapped = Math.round(minuteShift / 15) * 15;
+  const start = Math.max(8 * 60, Math.min(22 * 60 - len, minutes(l.start_time) + snapped));
+  return { date: addDays(l.date, dayShift), start_time: hhmm(start), end_time: hhmm(start + len) };
+}

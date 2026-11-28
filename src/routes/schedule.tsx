@@ -4,7 +4,7 @@ import { pageHead } from "@/lib/head";
 import { useAuth } from "@/lib/auth";
 import { useLessonMutations, useLessons, useStudents, type Lesson } from "@/lib/data";
 import { toast } from "sonner";
-import { addDays, minutes, mondayOf, parseIso, todayIso } from "@/lib/rules";
+import { addDays, minutes, moveLesson, mondayOf, parseIso, todayIso } from "@/lib/rules";
 import { LessonDialog } from "@/components/LessonDialog";
 import { btnGhost, btnPrimary } from "@/components/ui-bits";
 
@@ -29,7 +29,18 @@ function Schedule() {
   const { data: lessons = [] } = useLessons();
   const today = todayIso();
   const [week, setWeek] = useState(() => mondayOf(today));
-  const { add } = useLessonMutations();
+  const [dlg, setDlg] = useState<{ lesson: Lesson | null; date: string } | null>(null);
+  const { add, update } = useLessonMutations();
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number; dx: number; dy: number; col: number } | null>(null);
+  const dragMoved = (d: { dx: number; dy: number }) => Math.abs(d.dx) > 4 || Math.abs(d.dy) > 4;
+  function onDrop(l: Lesson) {
+    if (!drag) return;
+    const d = drag; setDrag(null);
+    if (!dragMoved(d)) { setDlg({ lesson: l, date: l.date }); return; }
+    const next = moveLesson(l, Math.round(d.dx / d.col), (d.dy / HOUR) * 60);
+    if (next.date === l.date && next.start_time === l.start_time) return;
+    update.mutate({ id: l.id, ...next }, { onSuccess: () => toast.success(`Перенесено на ${next.start_time}`), onError: () => toast.error("Не удалось перенести занятие") });
+  }
   const weekLessons = lessons.filter((l) => l.date >= week && l.date <= addDays(week, 6) && l.status !== "rescheduled");
   function copyWeek() {
     if (!weekLessons.length) { toast("На этой неделе нет занятий"); return; }
@@ -45,7 +56,6 @@ function Schedule() {
     const blob = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nostra//RU", ...ev, "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nostra.ics"; a.click();
   }
-  const [dlg, setDlg] = useState<{ lesson: Lesson | null; date: string } | null>(null);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
   const hours = Array.from({ length: END - START }, (_, i) => START + i);
   const fmt = (s: string, o: Intl.DateTimeFormatOptions) => parseIso(s).toLocaleDateString("ru-RU", o);
@@ -92,8 +102,13 @@ function Schedule() {
                 const h = ((minutes(l.end_time) - minutes(l.start_time)) / 60) * HOUR;
                 const dot = l.pay === "paid" ? "bg-success" : l.pay === "pending" ? "bg-warning" : "bg-destructive";
                 return (
-                  <button key={l.id} style={{ top, height: h }} onClick={() => isTutor && setDlg({ lesson: l, date: d })}
-                    className={`absolute inset-x-1 overflow-hidden rounded-lg border-l-4 p-2 text-left text-xs ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
+                  <button key={l.id} type="button"
+                    style={{ top, height: h, ...(drag?.id === l.id ? { transform: `translate(${drag.dx}px, ${drag.dy}px)`, zIndex: 10 } : {}) }}
+                    onPointerDown={(e) => { if (!isTutor) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag({ id: l.id, x: e.clientX, y: e.clientY, dx: 0, dy: 0, col: e.currentTarget.parentElement?.getBoundingClientRect().width ?? 1 }); }}
+                    onPointerMove={(e) => drag?.id === l.id && setDrag({ ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y })}
+                    onPointerUp={() => drag?.id === l.id && onDrop(l)}
+                    onPointerCancel={() => setDrag(null)}
+                    className={`absolute inset-x-1 touch-none overflow-hidden rounded-lg border-l-4 p-2 text-left text-xs ${isTutor ? "cursor-grab active:cursor-grabbing" : ""} ${drag?.id === l.id && dragMoved(drag) ? "shadow-lg ring-2 ring-primary" : ""} ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-muted-foreground">{l.start_time}–{l.end_time}</span>
                       <span className="flex items-center gap-1">

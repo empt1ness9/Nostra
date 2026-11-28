@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { AppHeader } from "../components/AppHeader";
 import { AuthScreen } from "../components/AuthScreen";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { PrefsProvider, themeBootScript } from "../lib/prefs";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -99,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -116,9 +117,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
         {children}
@@ -134,12 +136,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <PrefsProvider>
       <AuthProvider>
         <div className="min-h-screen bg-background">
           <Gate />
         </div>
         <Toaster />
       </AuthProvider>
+      </PrefsProvider>
     </QueryClientProvider>
   );
 }
