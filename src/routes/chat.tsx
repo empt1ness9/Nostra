@@ -30,10 +30,10 @@ function Chat() {
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-8">
       <PageTitle>{t("chat")}</PageTitle>
-      <div className="grid h-[70vh] grid-cols-[260px_1fr] overflow-hidden rounded-2xl border border-border bg-card">
-        <aside className="overflow-y-auto border-r border-border">
+      <div className="grid h-[75vh] grid-cols-1 grid-rows-[auto_1fr] md:grid-rows-1 md:grid-cols-[260px_1fr] overflow-hidden rounded-2xl border border-border bg-card">
+        <aside className="flex overflow-x-auto border-b border-border md:block md:overflow-y-auto md:border-b-0 md:border-r">
           {students.map((s) => (
-            <button key={s.id} onClick={() => setSel(s.id)} className={`block w-full border-b border-border px-4 py-3 text-left ${active === s.id ? "bg-secondary" : "hover:bg-secondary/50"}`}>
+            <button key={s.id} onClick={() => setSel(s.id)} className={`min-w-[150px] shrink-0 border-b border-border px-4 py-3 text-left md:block md:w-full ${active === s.id ? "bg-secondary" : "hover:bg-secondary/50"}`}>
               <p className="text-sm font-medium">{s.name}</p><p className="text-xs text-muted-foreground">{s.subject}</p>
             </button>
           ))}
