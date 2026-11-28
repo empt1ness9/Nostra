@@ -74,11 +74,9 @@ export function TutorHome() {
           </form>
           <div className="flex flex-wrap gap-4 p-1">
             {notes.map((n, i) => (
-              <div key={`${i}-${n}`} className="sticky-note group relative w-40" style={{ rotate: `${[-3, 2, -1.5, 3, -2][i % 5]}deg` }}>
+              <div key={`${i}-${n}`} role="button" tabIndex={0} title="Нажмите, чтобы убрать" onClick={() => saveNotes(notes.filter((_, j) => j !== i))} onKeyDown={(e) => e.key === "Enter" && saveNotes(notes.filter((_, j) => j !== i))} className="sticky-note group relative w-40" style={{ rotate: `${[-3, 2, -1.5, 3, -2][i % 5]}deg` }}>
                 <span className="sticky-note-tape" aria-hidden />
                 <p className="whitespace-pre-wrap break-words">{n}</p>
-                <button type="button" onClick={() => saveNotes(notes.filter((_, j) => j !== i))} aria-label="Удалить заметку"
-                  className="absolute right-1.5 bottom-1 text-xs opacity-50 hover:opacity-100">✕</button>
               </div>
             ))}
           </div>

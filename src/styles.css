@@ -168,12 +168,13 @@ html.light {
   }
 }
 
-/* Paper note "stuck" with tape (home page notes). Paper stays yellow in both themes. */
+/* Paper note "stuck" with tape (home page notes). Paper stays light blue in both themes. */
 .sticky-note {
   min-height: 7rem;
   padding: 1.1rem 0.85rem 1.4rem;
-  background: linear-gradient(180deg, oklch(0.95 0.11 98), oklch(0.91 0.12 95));
-  color: oklch(0.28 0.03 80);
+  background: linear-gradient(180deg, oklch(0.93 0.04 230), oklch(0.89 0.05 232));
+  color: oklch(0.3 0.04 240);
+  cursor: pointer;
   font-size: 0.875rem;
   box-shadow: 0 1px 1px oklch(0 0 0 / 0.15), 0 8px 14px -6px oklch(0 0 0 / 0.45);
   border-bottom-right-radius: 1.2rem 0.4rem;
