@@ -36,6 +36,13 @@
       "when": 1795887781133,
       "tag": "0004_profile_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795888091233,
+      "tag": "0005_restrict_avatar_reads",
+      "breakpoints": true
     }
   ]
 }
