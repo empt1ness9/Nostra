@@ -16,8 +16,12 @@ export function TutorHome() {
   const next = upcoming[0];
   const todays = lessons.filter((l) => l.date === today);
   const awaiting = lessons.filter((l) => l.status === "done" && l.pay !== "paid" && l.kind !== "parent");
-  const [notes, setNotes] = useState("");
-  useEffect(() => setNotes(localStorage.getItem("nostra-notes") ?? ""), []);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
+  useEffect(() => {
+    try { const v = JSON.parse(localStorage.getItem("nostra-notes-list") ?? "[]"); if (Array.isArray(v)) setNotes(v); } catch { /* ignore broken saved notes */ }
+  }, []);
+  const saveNotes = (n: string[]) => { setNotes(n); localStorage.setItem("nostra-notes-list", JSON.stringify(n)); };
 
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-8">
@@ -64,8 +68,20 @@ export function TutorHome() {
         </Card>
         <Card>
           <div className="mb-4 flex justify-between"><h3 className="font-semibold">Заметки на сегодня</h3><span className="text-sm text-muted-foreground">Только для вас</span></div>
-          <textarea value={notes} onChange={(e) => { setNotes(e.target.value); localStorage.setItem("nostra-notes", e.target.value); }}
-            placeholder="Что важно не забыть?" className="h-28 w-full resize-none rounded-xl border border-input bg-background p-3 text-sm outline-hidden focus:border-ring" />
+          <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (!t) return; saveNotes([t, ...notes]); setDraft(""); }}>
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Что важно не забыть?" className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-ring" />
+            <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Добавить</button>
+          </form>
+          <div className="flex flex-wrap gap-4 p-1">
+            {notes.map((n, i) => (
+              <div key={`${i}-${n}`} className="sticky-note group relative w-40" style={{ rotate: `${[-3, 2, -1.5, 3, -2][i % 5]}deg` }}>
+                <span className="sticky-note-tape" aria-hidden />
+                <p className="whitespace-pre-wrap break-words">{n}</p>
+                <button type="button" onClick={() => saveNotes(notes.filter((_, j) => j !== i))} aria-label="Удалить заметку"
+                  className="absolute right-1.5 bottom-1 text-xs opacity-50 hover:opacity-100">✕</button>
+              </div>
+            ))}
+          </div>
         </Card>
       </div>
       <div className="mt-5 grid gap-5 md:grid-cols-2">

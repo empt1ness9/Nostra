@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { pageHead } from "@/lib/head";
 import { useAuth } from "@/lib/auth";
 import { useLessonMutations, useLessons, useStudents, type Lesson } from "@/lib/data";
@@ -31,15 +32,28 @@ function Schedule() {
   const [week, setWeek] = useState(() => mondayOf(today));
   const [dlg, setDlg] = useState<{ lesson: Lesson | null; date: string } | null>(null);
   const { add, update } = useLessonMutations();
-  const [drag, setDrag] = useState<{ id: string; x: number; y: number; dx: number; dy: number; col: number } | null>(null);
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  // Drag position lives in a ref and moves the card directly, so the page doesn't re-render on every mouse move.
+  const drag = useRef<{ id: string; x: number; y: number; dx: number; dy: number; col: number; el: HTMLElement } | null>(null);
+  const [movedId, setMovedId] = useState<string | null>(null);
   const dragMoved = (d: { dx: number; dy: number }) => Math.abs(d.dx) > 4 || Math.abs(d.dy) > 4;
   function onDrop(l: Lesson) {
-    if (!drag) return;
-    const d = drag; setDrag(null);
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    d.el.style.transform = ""; d.el.style.zIndex = ""; d.el.classList.remove("ring-2", "ring-primary", "shadow-lg");
     if (!dragMoved(d)) { setDlg({ lesson: l, date: l.date }); return; }
     const next = moveLesson(l, Math.round(d.dx / d.col), (d.dy / HOUR) * 60);
     if (next.date === l.date && next.start_time === l.start_time) return;
-    update.mutate({ id: l.id, ...next }, { onSuccess: () => toast.success(`Перенесено на ${next.start_time}`), onError: () => toast.error("Не удалось перенести занятие") });
+    const key = ["lessons", user?.id];
+    const prev = qc.getQueryData<Lesson[]>(key);
+    qc.setQueryData<Lesson[]>(key, (list) => list?.map((x) => (x.id === l.id ? { ...x, ...next } : x)));
+    setMovedId(l.id);
+    setTimeout(() => setMovedId((m) => (m === l.id ? null : m)), 3000);
+    const dayName = parseIso(next.date).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+    toast.success("Занятие перенесено", { description: `${dayName}, ${next.start_time}–${next.end_time}` });
+    update.mutate({ id: l.id, ...next }, { onError: () => { qc.setQueryData(key, prev); toast.error("Не удалось перенести занятие"); } });
   }
   const weekLessons = lessons.filter((l) => l.date >= week && l.date <= addDays(week, 6) && l.status !== "rescheduled");
   function copyWeek() {
@@ -103,15 +117,16 @@ function Schedule() {
                 const dot = l.pay === "paid" ? "bg-success" : l.pay === "pending" ? "bg-warning" : "bg-destructive";
                 return (
                   <button key={l.id} type="button"
-                    style={{ top, height: h, ...(drag?.id === l.id ? { transform: `translate(${drag.dx}px, ${drag.dy}px)`, zIndex: 10 } : {}) }}
-                    onPointerDown={(e) => { if (!isTutor) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag({ id: l.id, x: e.clientX, y: e.clientY, dx: 0, dy: 0, col: e.currentTarget.parentElement?.getBoundingClientRect().width ?? 1 }); }}
-                    onPointerMove={(e) => drag?.id === l.id && setDrag({ ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y })}
-                    onPointerUp={() => drag?.id === l.id && onDrop(l)}
-                    onPointerCancel={() => setDrag(null)}
-                    className={`absolute inset-x-1 touch-none overflow-hidden rounded-lg border-l-4 p-2 text-left text-xs ${isTutor ? "cursor-grab active:cursor-grabbing" : ""} ${drag?.id === l.id && dragMoved(drag) ? "shadow-lg ring-2 ring-primary" : ""} ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
+                    style={{ top, height: h }}
+                    onPointerDown={(e) => { if (!isTutor) return; const el = e.currentTarget; el.setPointerCapture(e.pointerId); drag.current = { id: l.id, x: e.clientX, y: e.clientY, dx: 0, dy: 0, col: el.parentElement?.getBoundingClientRect().width ?? 1, el }; }}
+                    onPointerMove={(e) => { const d = drag.current; if (!d || d.id !== l.id) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; d.el.style.transform = `translate(${d.dx}px, ${d.dy}px)`; d.el.style.zIndex = "10"; if (dragMoved(d)) d.el.classList.add("ring-2", "ring-primary", "shadow-lg"); }}
+                    onPointerUp={() => drag.current?.id === l.id && onDrop(l)}
+                    onPointerCancel={() => { const d = drag.current; if (d) { d.el.style.transform = ""; d.el.style.zIndex = ""; } drag.current = null; }}
+                    className={`absolute inset-x-1 touch-none overflow-hidden rounded-lg border-l-4 p-2 text-left text-xs ${isTutor ? "cursor-grab active:cursor-grabbing" : ""} ${movedId === l.id ? "ring-2 ring-success" : ""} ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-muted-foreground">{l.start_time}–{l.end_time}</span>
                       <span className="flex items-center gap-1">
+                        {movedId === l.id && <span className="rounded bg-success px-1 text-[10px] font-semibold text-background">✓ Перенесено</span>}
                         {statusTag[l.status] && <span className="rounded bg-background/50 px-1 text-[10px] text-warning">{statusTag[l.status]}</span>}
                         {l.kind !== "parent" && <span className={`size-2 rounded-full ${dot}`} />}
                       </span>

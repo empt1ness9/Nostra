@@ -4,8 +4,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, PageTitle, btnGhost, btnPrimary, inputCls } from "@/components/ui-bits";
 import { pageHead } from "@/lib/head";
-import { priceMap, useLessons, useStudentMutations, useStudents, useTopicMutations, useTopics, type Student } from "@/lib/data";
-import { TopicsBlock } from "@/components/TopicsBlock";
+import { priceMap, useLessons, useStudentMutations, useStudents, useTopicMutations, type Student } from "@/lib/data";
 import { attendance, debt, rub } from "@/lib/rules";
 
 export const Route = createFileRoute("/students")({
@@ -45,7 +44,6 @@ function StudentDialog({ student, count, onClose }: { student: Student | null; c
           </div>
           <Field label="Схема оплаты (пропуски не оплачиваются)"><select value={f.pay_scheme} onChange={(e) => setF({ ...f, pay_scheme: e.target.value })} className={inputCls}>
             <option value="per_lesson">За каждое занятие</option><option value="monthly">В конце месяца</option></select></Field>
-          {!student && <Field label="Стартовые темы (через запятую)"><input value={startTopics} onChange={(e) => setStartTopics(e.target.value)} placeholder="Логарифмы, Тригонометрия" className={inputCls} /></Field>}
           <Field label="Цвет в расписании">
             <div className="flex gap-2">{colors.map((c) => <button type="button" key={c} onClick={() => setF({ ...f, color: c })} className={`size-7 rounded-full ${dot[c]} ${f.color === c ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""}`} aria-label={c} />)}</div>
           </Field>
@@ -62,7 +60,6 @@ function StudentDialog({ student, count, onClose }: { student: Student | null; c
 function Students() {
   const { data: students = [] } = useStudents();
   const { data: lessons = [] } = useLessons();
-  const { data: topics = [] } = useTopics();
   const price = priceMap(students);
   const [edit, setEdit] = useState<Student | null | "new">(null);
   return (
@@ -87,7 +84,6 @@ function Students() {
               </div>
               <div className="mb-1 flex justify-between text-sm"><span className="text-muted-foreground">Прогресс (посещаемость)</span><span className="font-semibold">{a.percent}%</span></div>
               <div className="h-2 rounded-full bg-secondary"><div className="h-2 rounded-full bg-primary" style={{ width: `${a.percent}%` }} /></div>
-              <div className="mt-4"><TopicsBlock studentId={s.id} topics={topics.filter((t) => t.student_id === s.id)} editable /></div>
               <div className="mt-4 rounded-xl border border-dashed border-border p-3 text-xs">
                 <p className="text-muted-foreground">Код для ученика и родителя: <b className="font-mono text-sm text-foreground">{s.invite_code}</b></p>
                 <p className="mt-1 text-muted-foreground">Ученик: {s.student_user_id ? "подключён ✓" : "не подключён"} · Родитель: {s.parent_user_id ? "подключён ✓" : "не подключён"}</p>
