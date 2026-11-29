@@ -43,3 +43,5 @@ use the editor.
 - Theme (dark default, `html.light` overrides in src/styles.css) and language (ru/en dictionary) live in src/lib/prefs.tsx, saved per device in localStorage; why: personal display preference, no account data.
 - Avatars: profiles.avatar holds "preset:<id>" (built-ins in src/components/Avatar.tsx) or a path in the private "avatars" bucket (<uid>/...), shown via signed URLs; why: workspace blocks public buckets.
 - Lesson drag-and-drop in the schedule uses moveLesson in rules.ts (15-min snap, 08–22 grid); why: tested move rule.
+- Messages use student/parent channels enforced by can_access_conversation RLS; legacy messages are tutor-only, and recipient-only mark_messages_read records visible-message receipts; why: separate confidential conversations and genuine read status.
+- Lesson origin fields are preserved by a database update trigger and rendered only as non-interactive reference positions; why: show relocation without duplicating lessons, progress or payments.

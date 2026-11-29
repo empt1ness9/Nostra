@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth";
+import type { ChatChannel } from "@/lib/rules";
 
 export type Student = Tables<"students">;
 export type Lesson = Tables<"lessons">;
@@ -35,13 +36,15 @@ export function useLessons() {
   });
 }
 
-export function useMessages(studentId: string | null) {
+export function useMessages(studentId: string | null, channel: ChatChannel) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["messages", studentId],
-    enabled: !!studentId,
+    queryKey: ["messages", user?.id, studentId, channel],
+    enabled: !!studentId && !!user,
     refetchInterval: 4000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("messages").select("*").eq("student_id", studentId!).order("created_at");
+      if (!studentId) return [];
+      const { data, error } = await supabase.from("messages").select("*").eq("student_id", studentId).eq("channel", channel).order("created_at").order("id");
       fail(error);
       return data ?? [];
     },
@@ -77,9 +80,17 @@ export function useSendMessage() {
   const qc = useQueryClient();
   const { name } = useAuth();
   return useMutation({
-    mutationFn: async ({ studentId, body }: { studentId: string; body: string }) =>
-      fail((await supabase.from("messages").insert({ student_id: studentId, body, sender_name: name })).error),
-    onSuccess: (_d, v) => qc.invalidateQueries({ queryKey: ["messages", v.studentId] }),
+    mutationFn: async ({ id, studentId, body, channel }: { id: string; studentId: string; body: string; channel: "student" | "parent" }) =>
+      fail((await supabase.from("messages").insert({ id, student_id: studentId, body, channel, sender_name: name })).error),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["messages"] }),
+  });
+}
+
+export function useReadMessages() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => fail((await supabase.rpc("mark_messages_read", { _ids: ids })).error),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["messages"] }),
   });
 }
 

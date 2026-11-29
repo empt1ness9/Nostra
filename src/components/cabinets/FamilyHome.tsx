@@ -92,7 +92,7 @@ export function FamilyHome() {
                     <p className="mt-3 text-4xl font-bold">{rub(debt(mine, price))}</p>
                     <p className="text-sm text-muted-foreground">{rub(s.price)} за занятие</p>
                     <button className="mt-4 text-sm text-primary" disabled={send.isPending}
-                      onClick={() => send.mutate({ studentId: s.id, body: "Здравствуйте! Хотел(а) бы договориться об отдельной встрече с вами на час." }, { onSuccess: () => toast.success("Запрос отправлен в чат") })}>
+                      onClick={() => send.mutate({ id: crypto.randomUUID(), studentId: s.id, channel: "parent", body: "Здравствуйте! Хотел(а) бы договориться об отдельной встрече с вами на час." }, { onSuccess: () => toast.success("Запрос отправлен в чат"), onError: () => toast.error("Не удалось отправить запрос") })}>
                       Попросить встречу с репетитором →
                     </button>
                   </>

@@ -46,7 +46,7 @@ describe("topics and monthly report", () => {
   });
 });
 
-import { moveLesson } from "@/lib/rules";
+import { moveLesson, lessonOrigin, conversationParticipants, messageStatus } from "@/lib/rules";
 describe("moveLesson (drag in schedule)", () => {
   const l = { date: "2026-11-23", start_time: "16:00", end_time: "17:00" };
   it("moves to another day and time, snapped to 15 minutes", () => {
@@ -55,5 +55,33 @@ describe("moveLesson (drag in schedule)", () => {
   it("keeps the lesson inside 08:00–22:00", () => {
     expect(moveLesson(l, 0, 600)).toEqual({ date: "2026-11-23", start_time: "21:00", end_time: "22:00" });
     expect(moveLesson(l, 0, -900).start_time).toBe("08:00");
+  });
+});
+
+describe("private conversations and receipts", () => {
+  const student = { tutor_id: "tutor", student_user_id: "student", parent_user_id: "parent" };
+  it("excludes the parent from tutor–student messages", () => {
+    expect(conversationParticipants(student, "student")).toEqual(["tutor", "student"]);
+  });
+  it("excludes the student from tutor–parent messages", () => {
+    expect(conversationParticipants(student, "parent")).toEqual(["tutor", "parent"]);
+  });
+  it("keeps the former shared conversation tutor-only", () => {
+    expect(conversationParticipants(student, "legacy")).toEqual(["tutor"]);
+  });
+  it("does not call a pending or failed message sent or read", () => {
+    expect(messageStatus("sending", null)).toBe("sending");
+    expect(messageStatus("failed", null)).toBe("failed");
+    expect(messageStatus("sent", null)).toBe("sent");
+    expect(messageStatus("sent", "2026-11-29T02:00:00Z")).toBe("read");
+  });
+});
+describe("original lesson position", () => {
+  const first = { date: "2026-11-23", start_time: "16:00", end_time: "17:00", original_date: null, original_start_time: null, original_end_time: null };
+  it("preserves the baseline on the first move", () => {
+    expect(lessonOrigin(first)).toEqual({ original_date: "2026-11-23", original_start_time: "16:00", original_end_time: "17:00" });
+  });
+  it("does not replace the baseline on subsequent moves", () => {
+    expect(lessonOrigin({ ...first, ...lessonOrigin(first), date: "2026-11-25", start_time: "18:00", end_time: "19:00" })).toEqual(lessonOrigin(first));
   });
 });

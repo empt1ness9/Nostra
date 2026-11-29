@@ -94,3 +94,21 @@ export function moveLesson(l: { date: string; start_time: string; end_time: stri
   const start = Math.max(8 * 60, Math.min(22 * 60 - len, minutes(l.start_time) + snapped));
   return { date: addDays(l.date, dayShift), start_time: hhmm(start), end_time: hhmm(start + len) };
 }
+
+export type ChatChannel = "student" | "parent" | "legacy";
+export function conversationParticipants(s: { tutor_id: string; student_user_id: string | null; parent_user_id: string | null }, channel: ChatChannel) {
+  return channel === "legacy" ? [s.tutor_id] : [s.tutor_id, channel === "student" ? s.student_user_id : s.parent_user_id].filter((id): id is string => id !== null);
+}
+export function messageStatus(state: "sending" | "failed" | "sent", readAt: string | null) {
+  return state === "sent" && readAt ? "read" : state;
+}
+export function messageDay(timestamp: string, now = new Date(), lang = "ru") {
+  const date = new Date(timestamp);
+  const day = iso(date);
+  if (day === iso(now)) return lang === "ru" ? "Сегодня" : "Today";
+  if (day === addDays(iso(now), -1)) return lang === "ru" ? "Вчера" : "Yesterday";
+  return date.toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+}
+export function lessonOrigin(l: { date: string; start_time: string; end_time: string; original_date: string | null; original_start_time: string | null; original_end_time: string | null }) {
+  return { original_date: l.original_date ?? l.date, original_start_time: l.original_start_time ?? l.start_time, original_end_time: l.original_end_time ?? l.end_time };
+}

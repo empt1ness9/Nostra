@@ -23,6 +23,9 @@ export type Database = {
           homework_done: boolean
           id: string
           kind: string
+          original_date: string | null
+          original_end_time: string | null
+          original_start_time: string | null
           pay: string
           start_time: string
           status: string
@@ -38,6 +41,9 @@ export type Database = {
           homework_done?: boolean
           id?: string
           kind?: string
+          original_date?: string | null
+          original_end_time?: string | null
+          original_start_time?: string | null
           pay?: string
           start_time: string
           status?: string
@@ -53,6 +59,9 @@ export type Database = {
           homework_done?: boolean
           id?: string
           kind?: string
+          original_date?: string | null
+          original_end_time?: string | null
+          original_start_time?: string | null
           pay?: string
           start_time?: string
           status?: string
@@ -73,24 +82,30 @@ export type Database = {
       messages: {
         Row: {
           body: string
+          channel: string
           created_at: string
           id: string
+          read_at: string | null
           sender_id: string
           sender_name: string
           student_id: string
         }
         Insert: {
           body: string
+          channel?: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id?: string
           sender_name?: string
           student_id: string
         }
         Update: {
           body?: string
+          channel?: string
           created_at?: string
           id?: string
+          read_at?: string | null
           sender_id?: string
           sender_name?: string
           student_id?: string
@@ -277,6 +292,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_conversation: {
+        Args: { _channel: string; _sid: string }
+        Returns: boolean
+      }
       can_access_student: { Args: { _sid: string }; Returns: boolean }
       claim_invite: { Args: { _code: string }; Returns: string }
       has_role: {
@@ -286,6 +305,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_messages_read: { Args: { _ids: string[] }; Returns: undefined }
       parent_mark_paid: { Args: { _lesson: string }; Returns: undefined }
       set_my_account_type: { Args: { _type: string }; Returns: undefined }
       student_mark_homework: {

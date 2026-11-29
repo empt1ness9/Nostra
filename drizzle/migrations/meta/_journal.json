@@ -43,6 +43,13 @@
       "when": 1795888091233,
       "tag": "0005_restrict_avatar_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795918758828,
+      "tag": "0006_private_conversations_and_lesson_origins",
+      "breakpoints": true
     }
   ]
 }
