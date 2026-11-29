@@ -43,6 +43,7 @@ function SettingsMenu() {
 
 export function AppHeader() {
   const { role, name, signOut } = useAuth();
+  const { t } = usePrefs();
   const tabs = role === "tutor" ? tutorTabs : familyTabs;
   const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
@@ -52,11 +53,11 @@ export function AppHeader() {
           <Link to="/" className="font-display text-xl font-bold tracking-tight text-foreground">Nostra</Link>
           <nav className="hidden justify-center md:flex">
             <div className="flex gap-1 rounded-xl border border-border bg-card p-1">
-              {tabs.map((t) => (
-                <Link key={t.to} to={t.to} activeOptions={{ exact: true }}
+              {tabs.map((tab) => (
+                <Link key={tab.to} to={tab.to} activeOptions={{ exact: true }}
                   className="rounded-lg px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                   activeProps={{ className: "bg-background text-primary" }}>
-                  {t.label}
+                  {t(tab.k)}
                 </Link>
               ))}
             </div>
@@ -66,7 +67,7 @@ export function AppHeader() {
               <span className="grid size-8 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">{initials}</span>
               <div className="hidden leading-tight md:block">
                 <p className="text-sm font-medium">{name}</p>
-                <p className="text-[11px] text-muted-foreground">{role ? roleLabel[role] : ""}</p>
+                <p className="text-[11px] text-muted-foreground">{role ? t(role) : ""}</p>
               </div>
             </Link>
             <button onClick={signOut} className="text-xs text-muted-foreground hover:text-foreground">Выйти</button>
@@ -74,11 +75,11 @@ export function AppHeader() {
         </div>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {tabs.map((t) => (
-          <Link key={t.to} to={t.to} activeOptions={{ exact: true }}
+        {tabs.map((tab) => (
+          <Link key={tab.to} to={tab.to} activeOptions={{ exact: true }}
             className="flex-1 py-3 text-center text-[11px] font-medium text-muted-foreground"
             activeProps={{ className: "text-primary" }}>
-            {t.label}
+            {t(tab.k)}
           </Link>
         ))}
       </nav>
