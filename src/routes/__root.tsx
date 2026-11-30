@@ -4,11 +4,13 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
+  useNavigate,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import { AppHeader } from "../components/AppHeader";
 import { AuthScreen } from "../components/AuthScreen";
@@ -105,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Manrope:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap",
       },
     ],
   }),
@@ -148,9 +150,23 @@ function RootComponent() {
   );
 }
 
+const Landing = lazy(() => import("../landing/Landing"));
+
 function Gate() {
   const { loading, user } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user && pathname === "/auth") void navigate({ to: "/" });
+  }, [user, pathname, navigate]);
   if (loading) return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Загрузка…</div>;
+  if (!user && pathname === "/") {
+    return (
+      <div className="relative isolate">
+        <Suspense fallback={<div className="min-h-screen" style={{ background: "#02030a" }} />}><Landing /></Suspense>
+      </div>
+    );
+  }
   if (!user) return <AuthScreen />;
   return (
     <>

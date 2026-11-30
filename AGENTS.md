@@ -45,3 +45,4 @@ use the editor.
 - Lesson drag-and-drop in the schedule uses moveLesson in rules.ts (15-min snap, 08–22 grid); why: tested move rule.
 - Messages use student/parent channels enforced by can_access_conversation RLS; legacy messages are tutor-only, and recipient-only mark_messages_read records visible-message receipts; why: separate confidential conversations and genuine read status.
 - Lesson origin fields are preserved by a database update trigger and rendered only as non-interactive reference positions; why: show relocation without duplicating lessons, progress or payments.
+- Signed-out visitors at "/" see the 3D landing (src/landing, lazy-loaded from Gate in __root; screenshots in src/data/showcaseImages.ts); its CSS is scoped under html.nostra-landing-page, toggled while it is mounted; CTAs link to /auth (Gate shows AuthScreen, signed-in users go to "/"); why: landing styles must not leak into the cabinet.
