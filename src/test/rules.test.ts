@@ -85,3 +85,18 @@ describe("original lesson position", () => {
     expect(lessonOrigin({ ...first, ...lessonOrigin(first), date: "2026-11-25", start_time: "18:00", end_time: "19:00" })).toEqual(lessonOrigin(first));
   });
 });
+
+import { rub as rubFmt, setDisplaySettings, todayIso as today } from "@/lib/rules";
+describe("display settings", () => {
+  it("shows the chosen currency sign", () => {
+    setDisplaySettings({ currency: "USD", timeZone: null }); expect(rubFmt(1500)).toBe("$1 500");
+    setDisplaySettings({ currency: "RUB", timeZone: null }); expect(rubFmt(1500)).toBe("1 500 ₽");
+  });
+  it("uses the chosen time zone for today", () => {
+    const t = new Date("2026-12-01T22:30:00Z");
+    setDisplaySettings({ currency: "RUB", timeZone: "Europe/Moscow" }); expect(today(t)).toBe("2026-12-02");
+    setDisplaySettings({ currency: "RUB", timeZone: "Europe/Kaliningrad" }); expect(today(t)).toBe("2026-12-02");
+    setDisplaySettings({ currency: "RUB", timeZone: "Europe/London" }); expect(today(t)).toBe("2026-12-01");
+    setDisplaySettings({ currency: "RUB", timeZone: null });
+  });
+});

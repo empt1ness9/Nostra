@@ -35,7 +35,15 @@ export function plannedIncome(list: RuleLesson[], priceOf: PriceOf) {
   return sum(list.filter((l) => isLesson(l) && l.status === "planned"), priceOf);
 }
 
-export const rub = (n: number) => `${n.toLocaleString("ru-RU").replace(/,/g, " ")} ₽`;
+// Display settings chosen in the settings menu (set by PrefsProvider). Amounts are shown, not converted.
+export const CURRENCIES = { RUB: "₽", USD: "$", EUR: "€", KZT: "₸", BYN: "Br" } as const;
+export type Currency = keyof typeof CURRENCIES;
+const display: { currency: Currency; timeZone: string | null } = { currency: "RUB", timeZone: null };
+export function setDisplaySettings(s: { currency: Currency; timeZone: string | null }) { display.currency = s.currency; display.timeZone = s.timeZone; }
+export const rub = (n: number) => {
+  const num = n.toLocaleString("ru-RU").replace(/,/g, " ");
+  return display.currency === "USD" || display.currency === "EUR" ? `${CURRENCIES[display.currency]}${num}` : `${num} ${CURRENCIES[display.currency]}`;
+};
 export const minutes = (t: string) => {
   const [h, m] = t.split(":");
   return Number(h ?? 0) * 60 + Number(m ?? 0);
@@ -56,7 +64,8 @@ export const mondayOf = (s: string) => {
   const d = parseIso(s);
   return addDays(s, -((d.getDay() + 6) % 7));
 };
-export const todayIso = () => iso(new Date());
+/** Today in the chosen time zone (device zone when none is chosen). */
+export const todayIso = (now = new Date()) => display.timeZone ? new Intl.DateTimeFormat("en-CA", { timeZone: display.timeZone }).format(now) : iso(now);
 export const fmtDay = (s: string) => parseIso(s).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 
 /** Subscription: 290 ₽/month for up to 10 students, 500 ₽ for more. */
