@@ -108,14 +108,21 @@ function Schedule() {
         </div>
        <div className="relative grid min-w-[760px] grid-cols-[56px_repeat(7,1fr)]">
           <svg aria-hidden className="pointer-events-none absolute left-14 top-0 z-[3] h-full w-[calc(100%-56px)] overflow-visible text-primary" >
-            <defs><marker id="move-arrow-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="currentColor" strokeWidth="1.5" /></marker></defs>
+            <defs><marker id="move-arrow-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></marker></defs>
             {relocated.map((l) => {
               if (!l.original_date || !l.original_start_time || !l.original_end_time) return null;
               const from = days.indexOf(l.original_date), to = days.indexOf(l.date);
               if (from < 0 || to < 0) return null;
               const y1 = ((minutes(l.original_start_time) + minutes(l.original_end_time)) / 2 - START * 60) / 60 * HOUR;
               const y2 = ((minutes(l.start_time) + minutes(l.end_time)) / 2 - START * 60) / 60 * HOUR;
-              return <line key={l.id} x1={`${((from + 0.5) / 7) * 100}%`} y1={y1} x2={`${((to + 0.5) / 7) * 100}%`} y2={y2} stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" markerStart="url(#move-arrow-end)" markerEnd="url(#move-arrow-end)" opacity="0.65" />;
+              const pct = (c: number) => `${(c / 7) * 100}%`;
+              const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeDasharray: "3 3", strokeLinecap: "round" as const, markerStart: "url(#move-arrow-end)", markerEnd: "url(#move-arrow-end)", opacity: 0.8 };
+              // Same day: a thin bracket in the gap on the column's right edge, so it never covers the cards.
+              if (from === to) return <svg key={l.id} x={pct(from + 1)} y={0} overflow="visible"><path d={`M -4 ${y1} H -1.5 V ${y2} H -4`} {...common} /></svg>;
+              // Other day: connect the facing edges of the two columns through the gap between cards.
+              return to > from
+                ? <line key={l.id} x1={pct(from + 1)} y1={y1} x2={pct(to)} y2={y2} {...common} />
+                : <line key={l.id} x1={pct(from)} y1={y1} x2={pct(to + 1)} y2={y2} {...common} />;
             })}
           </svg>
           <div>{hours.map((h) => <div key={h} style={{ height: HOUR }} className="pr-2 pt-1 text-right text-[11px] text-muted-foreground">{`${h}:00`}</div>)}</div>
