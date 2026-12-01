@@ -204,4 +204,8 @@ html.light {
   clip-path: polygon(0 8%, 5% 0, 9% 8%, 15% 1%, 85% 0, 92% 7%, 98% 0, 96% 17%, 100% 29%, 96% 44%, 100% 61%, 96% 79%, 100% 94%, 91% 100%, 9% 97%, 2% 100%, 4% 80%, 0 65%, 4% 47%, 0 30%);
   box-shadow: 0 1px 2px var(--note-shadow);
 }
+.sticky-note[data-color="yellow"] { --note-paper: oklch(0.95 0.08 95); --note-paper-edge: oklch(0.9 0.1 92); --note-fold: oklch(0.98 0.04 95); --note-ink: oklch(0.32 0.05 80); }
+.sticky-note[data-color="pink"] { --note-paper: oklch(0.93 0.05 0); --note-paper-edge: oklch(0.88 0.07 5); --note-fold: oklch(0.98 0.02 0); --note-ink: oklch(0.32 0.05 10); }
+.sticky-note[data-color="green"] { --note-paper: oklch(0.94 0.05 150); --note-paper-edge: oklch(0.89 0.07 150); --note-fold: oklch(0.98 0.02 150); --note-ink: oklch(0.3 0.05 150); }
+.sticky-note[data-color="lilac"] { --note-paper: oklch(0.93 0.04 300); --note-paper-edge: oklch(0.88 0.06 300); --note-fold: oklch(0.98 0.02 300); --note-ink: oklch(0.3 0.05 300); }
 @media (prefers-reduced-motion: reduce) { .sticky-note { transition: none; } }

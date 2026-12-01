@@ -6,6 +6,16 @@ import { debt, fmtDay, parseIso, rub, todayIso } from "@/lib/rules";
 
 const btn = "mt-auto block rounded-lg border border-border px-4 py-2.5 text-center text-sm font-medium hover:bg-secondary";
 
+type NoteColor = "blue" | "yellow" | "pink" | "green" | "lilac";
+type Note = { text: string; color: NoteColor };
+const NOTE_COLORS: { id: NoteColor; label: string; swatch: string }[] = [
+  { id: "blue", label: "Голубой", swatch: "oklch(0.9 0.05 230)" },
+  { id: "yellow", label: "Жёлтый", swatch: "oklch(0.92 0.1 95)" },
+  { id: "pink", label: "Розовый", swatch: "oklch(0.88 0.07 5)" },
+  { id: "green", label: "Зелёный", swatch: "oklch(0.89 0.07 150)" },
+  { id: "lilac", label: "Сиреневый", swatch: "oklch(0.88 0.06 300)" },
+];
+
 export function TutorHome() {
   const { data: students = [] } = useStudents();
   const { data: lessons = [] } = useLessons();
@@ -16,12 +26,13 @@ export function TutorHome() {
   const next = upcoming[0];
   const todays = lessons.filter((l) => l.date === today);
   const awaiting = lessons.filter((l) => l.status === "done" && l.pay !== "paid" && l.kind !== "parent");
-  const [notes, setNotes] = useState<string[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [color, setColor] = useState<NoteColor>("blue");
   const [draft, setDraft] = useState("");
   useEffect(() => {
-    try { const v = JSON.parse(localStorage.getItem("nostra-notes-list") ?? "[]"); if (Array.isArray(v)) setNotes(v); } catch { /* ignore broken saved notes */ }
+    try { const v = JSON.parse(localStorage.getItem("nostra-notes-list") ?? "[]"); if (Array.isArray(v)) setNotes(v.map((x): Note => typeof x === "string" ? { text: x, color: "blue" } : x)); } catch { /* ignore broken saved notes */ }
   }, []);
-  const saveNotes = (n: string[]) => { setNotes(n); localStorage.setItem("nostra-notes-list", JSON.stringify(n)); };
+  const saveNotes = (n: Note[]) => { setNotes(n); localStorage.setItem("nostra-notes-list", JSON.stringify(n)); };
 
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-8">
@@ -68,15 +79,21 @@ export function TutorHome() {
         </Card>
         <Card>
           <div className="mb-4 flex justify-between"><h3 className="font-semibold">Заметки на сегодня</h3><span className="text-sm text-muted-foreground">Только для вас</span></div>
-          <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (!t) return; saveNotes([t, ...notes]); setDraft(""); }}>
+          <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); if (!t) return; saveNotes([{ text: t, color }, ...notes]); setDraft(""); }}>
             <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Что важно не забыть?" className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-ring" />
             <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Добавить</button>
           </form>
+          <div className="mb-4 flex items-center gap-2" role="radiogroup" aria-label="Цвет заметки">
+            {NOTE_COLORS.map((c) => (
+              <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.label} title={c.label} onClick={() => setColor(c.id)}
+                className={`size-6 rounded-full border-2 ${color === c.id ? "border-foreground" : "border-transparent"}`} style={{ background: c.swatch }} />
+            ))}
+          </div>
           <div className="flex flex-wrap gap-4 p-1">
             {notes.map((n, i) => (
-              <div key={`${i}-${n}`} role="button" tabIndex={0} title="Нажмите, чтобы убрать" onClick={() => saveNotes(notes.filter((_, j) => j !== i))} onKeyDown={(e) => e.key === "Enter" && saveNotes(notes.filter((_, j) => j !== i))} className="sticky-note group relative w-40" style={{ rotate: `${[-3, 2, -1.5, 3, -2][i % 5]}deg` }}>
+              <div key={`${i}-${n.text}`} data-color={n.color} role="button" tabIndex={0} title="Нажмите, чтобы убрать" onClick={() => saveNotes(notes.filter((_, j) => j !== i))} onKeyDown={(e) => e.key === "Enter" && saveNotes(notes.filter((_, j) => j !== i))} className="sticky-note group relative w-40" style={{ rotate: `${[-3, 2, -1.5, 3, -2][i % 5]}deg` }}>
                 <span className="sticky-note-tape" aria-hidden />
-                <p className="whitespace-pre-wrap break-words">{n}</p>
+                <p className="whitespace-pre-wrap break-words">{n.text}</p>
               </div>
             ))}
           </div>

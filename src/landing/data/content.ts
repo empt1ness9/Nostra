@@ -131,8 +131,8 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       about: 'О сервисе',
       features: 'Функции',
       faq: 'FAQ',
-      login: 'Log in',
-      signin: 'Sign in',
+      login: 'Войти',
+      signin: 'Регистрация',
       langAria: 'Выбор языка',
     },
     hero: {

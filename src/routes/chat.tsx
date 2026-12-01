@@ -93,7 +93,7 @@ function Chat() {
         </aside>
         <section className="flex min-h-0 min-w-0 flex-col">
           <div className="border-b border-border px-3 py-3 md:px-5">
-            {role === "tutor" ? <div className="flex flex-wrap gap-1" role="tablist" aria-label={ru ? "Переписка" : "Conversation"}>{(["student", "parent", "legacy"] as const).map((c) => <Button key={c} role="tab" aria-selected={channel === c} size="sm" variant={channel === c ? "secondary" : "ghost"} onClick={() => { setChannel(c); setText(""); }}>{c === "legacy" ? (ru ? "Архив" : "Archive") : t(c)}</Button>)}</div> : <p className="text-sm font-medium">{t("tutor")} · {selected?.name}</p>}
+            {role === "tutor" ? <div className="flex flex-wrap gap-1" role="tablist" aria-label={ru ? "Переписка" : "Conversation"}>{(["student", "parent"] as const).map((c) => <Button key={c} role="tab" aria-selected={channel === c} size="sm" variant={channel === c ? "secondary" : "ghost"} onClick={() => { setChannel(c); setText(""); }}>{t(c)}</Button>)}</div> : <p className="text-sm font-medium">{t("tutor")} · {selected?.name}</p>}
             <p className="mt-1 text-xs text-muted-foreground">{channelName}{role === "tutor" && channel !== "legacy" && !counterpart ? (ru ? " · ещё не подключён" : " · not connected yet") : ""}</p>
           </div>
           <div ref={scroll} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 md:p-5">

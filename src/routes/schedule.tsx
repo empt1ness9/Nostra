@@ -107,7 +107,7 @@ function Schedule() {
           ))}
         </div>
        <div className="relative grid min-w-[760px] grid-cols-[56px_repeat(7,1fr)]">
-          <svg aria-hidden className="pointer-events-none absolute left-14 top-0 z-[3] h-full w-[calc(100%-56px)] overflow-visible text-primary" viewBox={`0 0 700 ${(END - START) * HOUR}`} preserveAspectRatio="none">
+          <svg aria-hidden className="pointer-events-none absolute left-14 top-0 z-[3] h-full w-[calc(100%-56px)] overflow-visible text-primary" >
             <defs><marker id="move-arrow-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="currentColor" strokeWidth="1.5" /></marker></defs>
             {relocated.map((l) => {
               if (!l.original_date || !l.original_start_time || !l.original_end_time) return null;
@@ -115,7 +115,7 @@ function Schedule() {
               if (from < 0 || to < 0) return null;
               const y1 = ((minutes(l.original_start_time) + minutes(l.original_end_time)) / 2 - START * 60) / 60 * HOUR;
               const y2 = ((minutes(l.start_time) + minutes(l.end_time)) / 2 - START * 60) / 60 * HOUR;
-              return <line key={l.id} x1={from * 100 + 50} y1={y1} x2={to * 100 + 50} y2={y2} stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" markerStart="url(#move-arrow-end)" markerEnd="url(#move-arrow-end)" opacity="0.65" />;
+              return <line key={l.id} x1={`${((from + 0.5) / 7) * 100}%`} y1={y1} x2={`${((to + 0.5) / 7) * 100}%`} y2={y2} stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" markerStart="url(#move-arrow-end)" markerEnd="url(#move-arrow-end)" opacity="0.65" />;
             })}
           </svg>
           <div>{hours.map((h) => <div key={h} style={{ height: HOUR }} className="pr-2 pt-1 text-right text-[11px] text-muted-foreground">{`${h}:00`}</div>)}</div>
