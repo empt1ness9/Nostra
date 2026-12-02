@@ -174,13 +174,13 @@ export function computeSpatialCardPose(
     }
   }
 
-  const parallaxX = side === 'full' ? -mouseX * 6 : -mouseX * 12;
-  const parallaxY = side === 'full' ? -mouseY * 4 : -mouseY * 9;
+  const parallaxX = side === 'full' ? -mouseX * 2.2 : -mouseX * 4.0;
+  const parallaxY = side === 'full' ? -mouseY * 1.5 : -mouseY * 2.8;
 
   const tx = radialShift + parallaxX;
   const ty = driftY + parallaxY;
-  const rotY = tiltY + mouseX * 3.4;
-  const rotX = tiltX - mouseY * 2.6;
+  const rotY = tiltY + mouseX * 1.1;
+  const rotX = tiltX - mouseY * 0.8;
 
   return {
     tx,

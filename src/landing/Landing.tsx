@@ -7,7 +7,7 @@ import './landing.css';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaqSection } from './components/FaqSection';
-import { FeatureMarquee } from './components/FeatureMarquee';
+import { FloatingFeatureAsteroids } from './components/FloatingFeatureAsteroids';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ShowcaseTabs } from './components/ShowcaseTabs';
@@ -141,9 +141,7 @@ export default function Landing() {
               </h1>
               <p className="nostra-slogan">{t.hero.slogan}</p>
             </div>
-            <div className="nostra-strip">
-              <FeatureMarquee features={t.features} ariaLabel={t.hero.marqueeAria} />
-            </div>
+            <FloatingFeatureAsteroids features={t.features} ariaLabel={t.hero.marqueeAria} />
           </div>
         </div>
 

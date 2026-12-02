@@ -97,6 +97,7 @@ export function createSolarScene(
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.display = 'block';
+  canvas.style.pointerEvents = 'auto';
   canvas.setAttribute('aria-hidden', 'true');
   container.appendChild(canvas);
 
@@ -1642,6 +1643,7 @@ export function createSolarScene(
     mouseTargetX = (e.clientX / window.innerWidth) * 2 - 1;
     mouseTargetY = (e.clientY / window.innerHeight) * 2 - 1;
   };
+
   const onResize = () => {
     updateCameraAspect();
     renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -1809,19 +1811,19 @@ export function createSolarScene(
     const animDt = reducedMotion ? 0 : dt;
     const elapsed = reducedMotion ? 0 : (now - startTime) / 1000;
 
-    progressSmoothed = damp(progressSmoothed, progressTarget, dt, 0.0028, reducedMotion);
-    if (Math.abs(progressTarget - progressSmoothed) < 0.0006) {
+    progressSmoothed = damp(progressSmoothed, progressTarget, dt, 0.065, reducedMotion);
+    if (Math.abs(progressTarget - progressSmoothed) < 0.00015) {
       progressSmoothed = progressTarget;
     }
-    mouseX = damp(mouseX, mouseTargetX, dt, 0.03, reducedMotion);
-    mouseY = damp(mouseY, mouseTargetY, dt, 0.03, reducedMotion);
+    mouseX = damp(mouseX, mouseTargetX, dt, 0.16, reducedMotion);
+    mouseY = damp(mouseY, mouseTargetY, dt, 0.16, reducedMotion);
 
     options.onFrameProgress?.(progressSmoothed, mouseX, mouseY, reducedMotion);
 
     cameraPositionAt(progressSmoothed, camPosAnchor);
-    camera.position.set(camPosAnchor.x + mouseX * 10, camPosAnchor.y - mouseY * 7, camPosAnchor.z);
+    camera.position.set(camPosAnchor.x + mouseX * 3.2, camPosAnchor.y - mouseY * 2.2, camPosAnchor.z);
     cameraLookAt(progressSmoothed, camLookAnchor);
-    lookTargetVec.set(camLookAnchor.x + mouseX * 20, camLookAnchor.y - mouseY * 13, camLookAnchor.z);
+    lookTargetVec.set(camLookAnchor.x + mouseX * 6.5, camLookAnchor.y - mouseY * 4.2, camLookAnchor.z);
     camera.lookAt(lookTargetVec);
     camera.rotation.z += Math.sin(progressSmoothed * Math.PI * 3) * 0.025;
 
@@ -1829,9 +1831,9 @@ export function createSolarScene(
     bgMat.uniforms.uT.value = elapsed;
     bgStars.rotation.z = elapsed * 0.0035;
     dustMat.uniforms.uTime.value = elapsed;
-    dustMat.uniforms.uMouse.value.set(mouseX, mouseY);
+    dustMat.uniforms.uMouse.value.set(mouseX * 0.45, mouseY * 0.45);
     bokehMat.uniforms.uTime.value = elapsed;
-    bokehMat.uniforms.uParallax.value.set(mouseX, mouseY);
+    bokehMat.uniforms.uParallax.value.set(mouseX * 0.45, mouseY * 0.45);
 
     probe.rotation.y += animDt * 0.14;
     probe.position.y = -4 + Math.sin(elapsed * 0.6) * 1.1;

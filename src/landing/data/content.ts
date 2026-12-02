@@ -213,7 +213,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       ],
     },
     trial: {
-      title: 'Пробная подписка на 7 дней бесплатно',
+      title: 'Пробная подписка на 14 дней бесплатно',
       lead: 'Попробуйте Nostra без оплаты и посмотрите, как она работает с вашими учениками.',
       highlights: [
         {
@@ -398,7 +398,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       ],
     },
     trial: {
-      title: '7-day free trial',
+      title: '14-day free trial',
       lead: 'Try Nostra at zero cost and see how smoothly it runs with your students.',
       highlights: [
         {
