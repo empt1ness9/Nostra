@@ -150,7 +150,19 @@ function RootComponent() {
   );
 }
 
-const Landing = lazy(() => import("../landing/Landing"));
+const loadLanding = () => import("../landing/Landing");
+const Landing = lazy(loadLanding);
+
+// Start downloading the landing (3D scene) right away for visitors with no saved session,
+// in parallel with the sign-in check, instead of waiting for it to finish.
+if (typeof window !== "undefined" && window.location.pathname === "/") {
+  try {
+    const hasSession = Object.keys(window.localStorage).some((k) => k.startsWith("sb-") && k.endsWith("-auth-token"));
+    if (!hasSession) void loadLanding();
+  } catch {
+    void loadLanding();
+  }
+}
 
 function Gate() {
   const { loading, user } = useAuth();
