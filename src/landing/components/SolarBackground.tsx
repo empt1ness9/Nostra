@@ -11,12 +11,18 @@ export function SolarBackground({ barFillRef, onFrameProgress }: SolarBackground
   const onFrameProgressRef = useRef(onFrameProgress);
   onFrameProgressRef.current = onFrameProgress;
   const [contextLost, setContextLost] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
     let controller: ReturnType<typeof createSolarScene> | null = null;
+    let cancelled = false;
+    // Building the scene takes a few seconds of CPU; start it only after the page text has painted,
+    // so visitors see the content immediately and the planets fade in right after.
+    const start = () => {
+    if (cancelled) return;
     try {
       controller = createSolarScene(container, {
         barFillEl: barFillRef.current,
@@ -28,8 +34,15 @@ export function SolarBackground({ barFillRef, onFrameProgress }: SolarBackground
     } catch {
       setContextLost(true);
     }
+    setReady(true);
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const raf = requestAnimationFrame(() => { timer = setTimeout(start, 50); });
 
     return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
       controller?.dispose();
     };
   }, [barFillRef]);
@@ -40,7 +53,8 @@ export function SolarBackground({ barFillRef, onFrameProgress }: SolarBackground
         ref={mountRef}
         data-testid="solar-canvas"
         aria-hidden="true"
-        className="fixed inset-0 -z-10 pointer-events-none"
+        className="fixed inset-0 -z-10 pointer-events-none transition-opacity duration-700"
+        style={{ opacity: ready ? 1 : 0 }}
       />
       {contextLost && (
         <div
