@@ -216,7 +216,7 @@ export function FloatingFeatureAsteroids({
     for (let i = 0; i < features.length; i++) {
       const card = cardRefs.current[i];
       const cfg = ASTEROID_CONFIGS[i % ASTEROID_CONFIGS.length];
-      const cardW = card ? card.offsetWidth : isWide ? 194 : 160;
+      const cardW = card ? card.offsetWidth : isWide ? 230 : 190;
       const cardH = card ? card.offsetHeight : 84;
 
       const padX = cardW * 0.5 + 8;
@@ -422,7 +422,7 @@ export function FloatingFeatureAsteroids({
         >
           <div className="nostra-asteroid-head">
             <span className="nostra-ico" aria-hidden="true">
-              <Icon size={14} strokeWidth={2} />
+              <Icon size={16} strokeWidth={2} />
             </span>
             <h3>{title}</h3>
           </div>

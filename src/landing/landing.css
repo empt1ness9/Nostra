@@ -339,9 +339,9 @@ html.nostra-landing-page .font-display {
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(174px, 16vw, 204px);
-  min-width: 170px;
-  padding: 9px 11px;
+  width: clamp(200px, 19vw, 244px);
+  min-width: 190px;
+  padding: 12px 14px;
   border-radius: 13px;
   pointer-events: auto;
   cursor: default;
@@ -410,7 +410,7 @@ html.nostra-landing-page .font-display {
 .nostra-asteroid-card h3 {
   color: #fff;
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -418,8 +418,8 @@ html.nostra-landing-page .font-display {
 .nostra-asteroid-card p {
   color: #d6def6;
   margin: 0;
-  font-size: 11px;
-  line-height: 1.32;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 
 .nostra-layer-preserve {

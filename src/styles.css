@@ -209,3 +209,10 @@ html.light {
 .sticky-note[data-color="green"] { --note-paper: oklch(0.94 0.05 150); --note-paper-edge: oklch(0.89 0.07 150); --note-fold: oklch(0.98 0.02 150); --note-ink: oklch(0.3 0.05 150); }
 .sticky-note[data-color="lilac"] { --note-paper: oklch(0.93 0.04 300); --note-paper-edge: oklch(0.88 0.06 300); --note-fold: oklch(0.98 0.02 300); --note-ink: oklch(0.3 0.05 300); }
 @media (prefers-reduced-motion: reduce) { .sticky-note { transition: none; } }
+
+.home-hero {
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 60%),
+    radial-gradient(50% 90% at 0% 100%, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%),
+    var(--card);
+}

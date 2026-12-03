@@ -69,9 +69,9 @@ export function AppHeader() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 md:grid md:grid-cols-[auto_1fr_auto] md:px-6">
-          <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"><NostraMark className="size-6 text-primary" />Nostra</Link>
-          <nav className="hidden justify-center md:flex">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-6">
+          <Link to="/" className="flex items-center gap-2 justify-self-start font-display text-xl font-bold tracking-tight text-foreground"><NostraMark className="size-6 text-primary" />Nostra</Link>
+          <nav className="hidden md:flex">
             <div className="flex gap-1 rounded-xl border border-border bg-card p-1">
               {tabs.map((tab) => (
                 <Link key={tab.to} to={tab.to} activeOptions={{ exact: true }}
@@ -82,7 +82,7 @@ export function AppHeader() {
               ))}
             </div>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-end gap-3">
             <SettingsMenu />
             <Link to={role === "tutor" ? "/profile" : "/"} className="flex items-center gap-3" title="Личный кабинет">
               <span className="grid size-8 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">{initials}</span>

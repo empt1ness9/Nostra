@@ -10,7 +10,7 @@ const TZ_KEY = "nostra-timezone";
 
 const dict = {
   home: ["Главная", "Home"], schedule: ["Расписание", "Schedule"], students: ["Ученики", "Students"],
-  money: ["Деньги", "Money"], chat: ["Чат", "Chat"], subscription: ["Подписка", "Subscription"],
+  money: ["Финансы", "Finances"], chat: ["Чат", "Chat"], subscription: ["Подписка", "Subscription"],
   tutor: ["Репетитор", "Tutor"], student: ["Ученик", "Student"], parent: ["Родитель", "Parent"],
   logout: ["Выйти", "Sign out"], settings: ["Настройки", "Settings"], theme: ["Тема", "Theme"],
   dark: ["Тёмная", "Dark"], light: ["Светлая", "Light"], language: ["Язык", "Language"],

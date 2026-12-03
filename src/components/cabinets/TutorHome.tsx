@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Card, Eyebrow, PageTitle } from "@/components/ui-bits";
+import { Card } from "@/components/ui-bits";
+import { useAuth } from "@/lib/auth";
 import { priceMap, useLessons, useStudents } from "@/lib/data";
 import { debt, fmtDay, parseIso, rub, todayIso } from "@/lib/rules";
-
-const btn = "mt-auto block rounded-lg border border-border px-4 py-2.5 text-center text-sm font-medium hover:bg-secondary";
 
 type NoteColor = "blue" | "yellow" | "pink" | "green" | "lilac";
 type Note = { text: string; color: NoteColor };
@@ -34,48 +33,64 @@ export function TutorHome() {
   }, []);
   const saveNotes = (n: Note[]) => { setNotes(n); localStorage.setItem("nostra-notes-list", JSON.stringify(n)); };
 
+  const { name } = useAuth();
+  const hour = new Date().getHours();
+  const hello = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
+  const monthStart = today.slice(0, 7) + "-01";
+  const monthLessons = lessons.filter((l) => l.date >= monthStart && l.date <= today && l.kind !== "parent");
+  const held = monthLessons.filter((l) => l.status === "done").length;
+  const missed = monthLessons.filter((l) => l.status === "missed").length;
+  const attendance = held + missed ? Math.round((held / (held + missed)) * 100) : 0;
+  const stats = [
+    { label: "Учеников", value: String(students.length), to: "/students" },
+    { label: "Занятий сегодня", value: String(todays.length), to: "/schedule" },
+    { label: "Посещаемость за месяц", value: held + missed ? `${attendance}%` : "—", to: "/students" },
+    { label: "Долг за занятия", value: rub(debt(lessons, price)), to: "/finances" },
+  ] as const;
+
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-8">
-      <PageTitle right={<span className="text-sm text-muted-foreground">{parseIso(today).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })}</span>}>Главная</PageTitle>
-      <div className="grid gap-5 md:grid-cols-3">
-        <Card className="flex flex-col gap-3">
-          <Eyebrow>Ваше пространство</Eyebrow>
-          <h2 className="text-lg font-semibold">Больше времени на обучение</h2>
-          <p className="mb-4 text-4xl font-bold">{students.length} <span className="text-sm font-normal text-muted-foreground">учеников</span></p>
-          <Link to="/students" className={btn}>{students.length ? "Открыть учеников" : "Добавить первого ученика"}</Link>
-        </Card>
-        <Card className="flex flex-col gap-3">
-          <Eyebrow>Ближайшее занятие</Eyebrow>
-          <h2 className="text-lg font-semibold">{next ? nameOf(next.student_id) : "Свободно"}</h2>
-          {next && (
-            <>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-secondary p-4 text-center"><p className="text-2xl font-bold">{fmtDay(next.date)}</p><p className="text-xs text-muted-foreground">дата</p></div>
-                <div className="rounded-xl bg-secondary p-4 text-center"><p className="text-2xl font-bold">{next.start_time}</p><p className="text-xs text-muted-foreground">начало</p></div>
-              </div>
-              <p className="mb-4 text-sm text-muted-foreground">{next.title}</p>
-            </>
+      <section className="home-hero relative overflow-hidden rounded-3xl border border-border p-6 md:p-8">
+        <div className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <p className="text-sm capitalize text-muted-foreground">{parseIso(today).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })}</p>
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{hello}{name ? `, ${name.split(" ")[0]}` : ""}</h1>
+            <p className="mt-2 text-muted-foreground">{todays.length ? `Сегодня ${todays.length} ${todays.length === 1 ? "занятие" : todays.length < 5 ? "занятия" : "занятий"} — всё под рукой.` : "Сегодня свободный день — можно спокойно спланировать неделю."}</p>
+          </div>
+          {next ? (
+            <Link to="/schedule" className="group rounded-2xl border border-primary/40 bg-background/60 p-5 backdrop-blur transition hover:border-primary">
+              <p className="text-xs uppercase tracking-wider text-primary">Ближайшее занятие</p>
+              <p className="mt-1 text-lg font-semibold">{nameOf(next.student_id)}</p>
+              <p className="mt-1 text-3xl font-bold">{next.start_time}<span className="ml-2 text-sm font-normal text-muted-foreground">{fmtDay(next.date)}</span></p>
+              <p className="mt-1 truncate text-sm text-muted-foreground">{next.title}</p>
+            </Link>
+          ) : (
+            <Link to="/schedule" className="rounded-2xl border border-border bg-background/60 p-5 text-sm hover:border-primary">Запланировать занятие →</Link>
           )}
-          <Link to="/schedule" className={btn}>Открыть расписание</Link>
-        </Card>
-        <Card className="flex flex-col gap-3">
-          <Eyebrow>Под контролем</Eyebrow>
-          <h2 className="text-lg font-semibold">Оплаты без лишних вопросов</h2>
-          <p className="text-sm text-muted-foreground">Долг за проведённые занятия. Будущие уроки не входят.</p>
-          <p className="mb-4 text-4xl font-bold">{rub(debt(lessons, price))}</p>
-          <Link to="/finances" className={btn}>Перейти к финансам</Link>
-        </Card>
+        </div>
+      </section>
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {stats.map((st) => (
+          <Link key={st.label} to={st.to} className="rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/60">
+            <p className="text-sm text-muted-foreground">{st.label}</p>
+            <p className="mt-2 text-2xl font-bold md:text-3xl">{st.value}</p>
+          </Link>
+        ))}
       </div>
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <Card>
-          <h3 className="mb-4 font-semibold">Расписание на сегодня</h3>
+          <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">Расписание на сегодня</h3><Link to="/schedule" className="text-sm text-primary">Всё расписание →</Link></div>
           {todays.length === 0 && <p className="text-sm text-muted-foreground">Сегодня занятий нет.</p>}
-          {todays.map((l) => (
-            <div key={l.id} className="mb-2 flex items-center gap-4 rounded-xl border-l-2 border-primary bg-background p-4">
-              <span className="font-semibold text-primary">{l.start_time}</span>
-              <div className="min-w-0"><p className="font-medium">{nameOf(l.student_id)}</p><p className="truncate text-xs text-muted-foreground">{l.title} · до {l.end_time}</p></div>
-            </div>
-          ))}
+          <div className="relative grid gap-3 border-l border-border pl-5">
+            {todays.map((l) => (
+              <div key={l.id} className="relative rounded-xl bg-background p-4">
+                <span className={`absolute -left-[27px] top-5 size-3 rounded-full border-2 border-card ${l.status === "done" ? "bg-success" : l.status === "missed" ? "bg-destructive" : "bg-primary"}`} />
+                <p className="text-sm font-semibold text-primary">{l.start_time} – {l.end_time}</p>
+                <p className="font-medium">{nameOf(l.student_id)}</p>
+                <p className="truncate text-xs text-muted-foreground">{l.title}</p>
+              </div>
+            ))}
+          </div>
         </Card>
         <Card>
           <div className="mb-4 flex justify-between"><h3 className="font-semibold">Заметки на сегодня</h3><span className="text-sm text-muted-foreground">Только для вас</span></div>
