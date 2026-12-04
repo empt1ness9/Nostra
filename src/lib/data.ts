@@ -167,3 +167,54 @@ export function useMarkHomework() {
     onSuccess: inv,
   });
 }
+
+export type Material = Tables<"materials">;
+
+export function useMaterials() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["materials", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("materials").select("*").order("created_at", { ascending: false });
+      fail(error);
+      return data ?? [];
+    },
+  });
+}
+
+export function useMaterialMutations() {
+  const qc = useQueryClient();
+  const inv = () => qc.invalidateQueries({ queryKey: ["materials"] });
+  return {
+    addFile: useMutation({
+      mutationFn: async ({ studentId, file, title }: { studentId: string; file: File; title: string }) => {
+        const safe = file.name.replace(/[^\w.\-]+/g, "_");
+        const path = `${studentId}/${crypto.randomUUID()}-${safe}`;
+        fail((await supabase.storage.from("materials").upload(path, file)).error);
+        const r = await supabase.from("materials").insert({ student_id: studentId, title: title || file.name, kind: "file", file_path: path, size_bytes: file.size });
+        if (r.error) { await supabase.storage.from("materials").remove([path]); fail(r.error); }
+      },
+      onSuccess: inv,
+    }),
+    addLink: useMutation({
+      mutationFn: async ({ studentId, url, title }: { studentId: string; url: string; title: string }) =>
+        fail((await supabase.from("materials").insert({ student_id: studentId, title: title || url, kind: "link", url })).error),
+      onSuccess: inv,
+    }),
+    remove: useMutation({
+      mutationFn: async (m: Material) => {
+        fail((await supabase.from("materials").delete().eq("id", m.id)).error);
+        if (m.file_path) await supabase.storage.from("materials").remove([m.file_path]);
+      },
+      onSuccess: inv,
+    }),
+  };
+}
+
+export async function openMaterial(m: Material) {
+  if (m.kind === "link") { window.open(m.url, "_blank", "noopener"); return; }
+  const { data, error } = await supabase.storage.from("materials").createSignedUrl(m.file_path, 300);
+  fail(error);
+  if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+}

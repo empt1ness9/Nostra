@@ -8,10 +8,10 @@ import { CURRENCIES, type Currency } from "@/lib/rules";
 import { NostraMark } from "@/components/NostraMark";
 
 const tutorTabs: { to: string; k: Key }[] = [
-  { to: "/", k: "home" }, { to: "/schedule", k: "schedule" }, { to: "/students", k: "students" },
+  { to: "/", k: "home" }, { to: "/schedule", k: "schedule" }, { to: "/students", k: "students" }, { to: "/materials", k: "materials" },
   { to: "/finances", k: "money" }, { to: "/chat", k: "chat" }, { to: "/subscription", k: "subscription" },
 ];
-const familyTabs: { to: string; k: Key }[] = [{ to: "/", k: "home" }, { to: "/schedule", k: "schedule" }, { to: "/chat", k: "chat" }];
+const familyTabs: { to: string; k: Key }[] = [{ to: "/", k: "home" }, { to: "/schedule", k: "schedule" }, { to: "/materials", k: "materials" }, { to: "/chat", k: "chat" }];
 
 const TIME_ZONES = [
   { id: "Europe/Kaliningrad", label: "Калининград (UTC+2)" }, { id: "Europe/Moscow", label: "Москва (UTC+3)" },

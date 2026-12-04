@@ -87,13 +87,13 @@ function Schedule() {
           <button className={btnGhost} onClick={() => setWeek(addDays(week, 7))} aria-label="Следующая неделя">›</button>
           <h1 className="ml-2 text-2xl font-semibold">{fmt(week, { day: "numeric", month: "short" })} – {fmt(addDays(week, 6), { day: "numeric", month: "long", year: "numeric" })}</h1>
         </div>
-        <div className="flex-wrap items-center gap-4">
-          <div className="flex gap-3 text-xs text-muted-foreground">
-            <span className="text-success">● Оплачено</span><span className="text-warning">● На проверке</span><span className="text-destructive">● Не оплачено</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
           <button className={btnGhost} onClick={exportIcs} title="Скачать файл для Google Календаря">↓ В Календарь</button>
           {isTutor && <button className={btnGhost} onClick={copyWeek}>⧉ На след. неделю</button>}
           {isTutor && <button className={btnPrimary} onClick={() => setDlg({ lesson: null, date: today })}>+ Занятие</button>}
+          <div className="flex gap-3 text-xs text-muted-foreground">
+            <span className="text-success">● Оплачено</span><span className="text-warning">● На проверке</span><span className="text-destructive">● Не оплачено</span>
+          </div>
         </div>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-border bg-card">
@@ -149,16 +149,16 @@ function Schedule() {
                     onPointerMove={(e) => { const d = drag.current; if (!d || d.id !== l.id) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; d.el.style.transform = `translate(${d.dx}px, ${d.dy}px)`; d.el.style.zIndex = "10"; if (dragMoved(d)) { if (!d.ghost) { const ghost = d.el.cloneNode(true) as HTMLElement; ghost.removeAttribute("aria-label"); ghost.setAttribute("aria-hidden", "true"); ghost.style.transform = ""; ghost.style.zIndex = "0"; ghost.style.pointerEvents = "none"; ghost.classList.add("opacity-30", "border-dashed"); d.el.parentElement?.appendChild(ghost); d.ghost = ghost; } d.el.classList.add("ring-2", "ring-primary", "shadow-lg"); } }}
                     onPointerUp={() => drag.current?.id === l.id && onDrop(l)}
                     onPointerCancel={() => { const d = drag.current; if (d) { d.ghost?.remove(); d.el.style.transform = ""; d.el.style.zIndex = ""; d.el.classList.remove("ring-2", "ring-primary", "shadow-lg"); } drag.current = null; }}
-                    className={`absolute inset-x-1 z-[2] block touch-none overflow-hidden whitespace-normal rounded-lg border-l-4 p-2 text-left text-xs ${isTutor ? "cursor-grab active:cursor-grabbing" : ""} ${movedId === l.id ? "ring-2 ring-success" : ""} ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
+                    className={`absolute inset-x-1 z-[2] block touch-none overflow-hidden whitespace-normal lesson-card rounded-xl border border-l-[3px] px-2.5 py-2 text-left text-xs ${isTutor ? "cursor-grab active:cursor-grabbing" : ""} ${movedId === l.id ? "ring-2 ring-success" : ""} ${colorCls[st?.color ?? "blue"]} ${l.status === "rescheduled" || l.status === "missed" ? "opacity-60" : ""}`}>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-muted-foreground">{l.start_time}–{l.end_time}</span>
+                      <span className="font-mono text-[11px] font-medium tabular-nums opacity-80">{l.start_time}–{l.end_time}</span>
                       <span className="flex items-center gap-1">
                         {movedId === l.id && <span className="rounded bg-success px-1 text-[10px] font-semibold text-background">✓ Перенесено</span>}
                         {statusTag[l.status] && <span className="rounded bg-background/50 px-1 text-[10px] text-warning">{statusTag[l.status]}</span>}
                         {l.kind !== "parent" && <span className={`size-2 rounded-full ${dot}`} />}
                       </span>
                     </div>
-                    <p className="font-semibold">{st?.name}</p>
+                    <p className="mt-0.5 truncate text-[13px] font-semibold leading-tight">{st?.name}</p>
                     <p className="truncate text-muted-foreground">{l.kind === "parent" ? "Час с родителем" : l.title}</p>
                     {l.original_date && l.original_start_time && (l.original_date !== l.date || l.original_start_time !== l.start_time) && <span className="flex items-center gap-1 text-[10px] text-primary" title={`Перенесено с ${fmt(l.original_date, { day: "numeric", month: "short" })}, ${l.original_start_time}`}><MoveHorizontal className="size-3 shrink-0" /><span className="truncate">{fmt(l.original_date, { day: "numeric", month: "short" })}, {l.original_start_time} → {l.start_time}</span></span>}
                   </Button>

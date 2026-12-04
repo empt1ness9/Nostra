@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  CalendarDays,
-  FileText,
-  GraduationCap,
-  MessagesSquare,
-  Users,
-  Wallet,
+  CalendarClock,
+  NotebookPen,
+  TrendingUp,
+  MessageCircleHeart,
+  HeartHandshake,
+  CreditCard,
 } from 'lucide-react';
 import {
   SHOWCASE_HOME_SRC,
@@ -143,32 +143,32 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
     },
     features: [
       {
-        Icon: CalendarDays,
+        Icon: CalendarClock,
         title: 'Расписание',
         text: 'Недельный календарь: перенос, пропуск, повтор каждую неделю и выгрузка в календарь.',
       },
       {
-        Icon: GraduationCap,
+        Icon: TrendingUp,
         title: 'Ученики и прогресс',
         text: 'Посещаемость и освоение программы по темам для каждого ученика.',
       },
       {
-        Icon: Wallet,
+        Icon: CreditCard,
         title: 'Финансы',
         text: 'Получено, долг за проведённые уроки, оплаты на проверке и плановый доход.',
       },
       {
-        Icon: Users,
+        Icon: HeartHandshake,
         title: 'Кабинет родителя',
         text: 'Подключение по коду, реквизиты для оплаты, прогресс ребёнка и отметка об оплате.',
       },
       {
-        Icon: MessagesSquare,
+        Icon: MessageCircleHeart,
         title: 'Раздельные чаты',
         text: 'Отдельная переписка с учеником и с родителем со статусами «отправлено» и «прочитано».',
       },
       {
-        Icon: FileText,
+        Icon: NotebookPen,
         title: 'Месячный отчёт',
         text: 'Занятия, пропуски, переносы и сумма к оплате готовы к отправке родителю.',
       },
@@ -232,21 +232,21 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       lead: 'Подписку оплачивает репетитор. Кабинеты ученика и родителя входят в тариф.',
       plans: [
         {
-          title: 'До 10 учеников',
-          price: 290,
+          title: 'От 5 учеников',
+          price: 350,
           currency: '₽',
           period: ' / месяц',
           features: ['Расписание и ученики', 'Кабинеты ученика и родителя', 'Чат и финансы'],
         },
         {
-          title: 'Больше 10 учеников',
-          price: 500,
+          title: 'Пробный период',
+          price: 0,
           currency: '₽',
-          period: ' / месяц',
-          features: ['Расписание и ученики', 'Кабинеты ученика и родителя', 'Чат и финансы'],
+          period: ' / 14 дней',
+          features: ['Все функции без ограничений', 'Без привязки карты', 'До 5 учеников — бесплатно всегда'],
         },
       ],
-      note: 'Тариф меняется сам, когда учеников становится больше 10. Онлайн-оплата подписки скоро появится.',
+      note: 'Пока учеников меньше 5, Nostra бесплатна. Онлайн-оплата подписки скоро появится.',
       cta: 'Открыть Nostra',
     },
     roadmap: {
@@ -275,7 +275,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       items: [
         {
           q: 'Есть ли ограничения на количество учеников?',
-          a: 'Тариф за 290 ₽ в месяц рассчитан на 10 учеников. Если их становится больше, тариф сам меняется на 500 ₽ в месяц.',
+          a: 'До 5 учеников Nostra бесплатна. От 5 учеников — 350 ₽ в месяц. Новым репетиторам — 14 дней пробного периода.',
         },
         {
           q: 'Что нужно скачать, чтобы пользоваться Nostra?',
@@ -328,32 +328,32 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
     },
     features: [
       {
-        Icon: CalendarDays,
+        Icon: CalendarClock,
         title: 'Schedule',
         text: 'Weekly calendar with rescheduling, skipped lessons, recurring slots, and calendar export.',
       },
       {
-        Icon: GraduationCap,
+        Icon: TrendingUp,
         title: 'Students & Progress',
         text: 'Attendance records and topic-by-topic curriculum mastery for every student.',
       },
       {
-        Icon: Wallet,
+        Icon: CreditCard,
         title: 'Finances',
         text: 'Received payments, balance due on completed lessons, pending checks, and projected revenue.',
       },
       {
-        Icon: Users,
+        Icon: HeartHandshake,
         title: 'Parent Portal',
         text: 'Join via invite code, payment details, child progress overview, and payment confirmation.',
       },
       {
-        Icon: MessagesSquare,
+        Icon: MessageCircleHeart,
         title: 'Separate Chats',
         text: 'Dedicated messaging threads with the student and parent featuring sent and read receipts.',
       },
       {
-        Icon: FileText,
+        Icon: NotebookPen,
         title: 'Monthly Report',
         text: 'Completed classes, absences, rescheduled slots, and total due ready to send to parents.',
       },
@@ -417,8 +417,8 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       lead: 'Only the tutor pays for the subscription. Student and parent portals are included.',
       plans: [
         {
-          title: 'Up to 10 students',
-          price: 290,
+          title: 'From 5 students',
+          price: 350,
           currency: '₽',
           period: ' / month',
           features: [
@@ -428,10 +428,10 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
           ],
         },
         {
-          title: '10+ students',
-          price: 500,
+          title: 'Free trial',
+          price: 0,
           currency: '₽',
-          period: ' / month',
+          period: ' / 14 days',
           features: [
             'Schedule & student roster',
             'Student & parent portals',
@@ -468,7 +468,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       items: [
         {
           q: 'Is there a limit on the number of students?',
-          a: 'The 290 ₽/month plan covers up to 10 students. If you add more, the plan automatically switches to 500 ₽/month.',
+          a: 'Nostra is free for up to 4 students. From 5 students it is 350 ₽/month. New tutors get a 14-day free trial.',
         },
         {
           q: 'Do I need to download anything to use Nostra?',

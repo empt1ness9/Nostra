@@ -216,3 +216,14 @@ html.light {
     radial-gradient(50% 90% at 0% 100%, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%),
     var(--card);
 }
+
+/* Schedule lesson cards: soft glassy tile with a coloured accent edge */
+.lesson-card {
+  border-top-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-right-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  background-image: linear-gradient(160deg, color-mix(in oklab, var(--foreground) 7%, transparent), transparent 60%);
+  box-shadow: 0 1px 2px color-mix(in oklab, black 25%, transparent), 0 6px 16px -10px color-mix(in oklab, black 50%, transparent);
+  transition: box-shadow 0.15s ease, filter 0.15s ease;
+}
+.lesson-card:hover { filter: brightness(1.08); box-shadow: 0 2px 4px color-mix(in oklab, black 25%, transparent), 0 10px 22px -10px color-mix(in oklab, black 60%, transparent); }

@@ -33,6 +33,7 @@ export type Database = {
           title: string
           tutor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -79,6 +80,51 @@ export type Database = {
           },
         ]
       }
+      materials: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          kind: string
+          size_bytes: number
+          student_id: string
+          title: string
+          tutor_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          size_bytes?: number
+          student_id: string
+          title: string
+          tutor_id?: string
+          url?: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          size_bytes?: number
+          student_id?: string
+          title?: string
+          tutor_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "materials_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           body: string
@@ -90,6 +136,7 @@ export type Database = {
           sender_name: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel?: string
@@ -127,6 +174,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           created_at?: string
@@ -159,6 +207,7 @@ export type Database = {
           topics_total: number
           tutor_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -204,6 +253,7 @@ export type Database = {
           title: string
           tutor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -243,6 +293,7 @@ export type Database = {
           tutor_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bank?: string
           cancel_hours?: number
@@ -275,6 +326,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

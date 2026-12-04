@@ -69,7 +69,9 @@ export const todayIso = (now = new Date()) => display.timeZone ? new Intl.DateTi
 export const fmtDay = (s: string) => parseIso(s).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 
 /** Subscription: 290 ₽/month for up to 10 students, 500 ₽ for more. */
-export const subscriptionPrice = (studentCount: number) => (studentCount > 10 ? 500 : 290);
+/** Free below 5 students; the base plan is 350 per month from 5 students. New tutors get a free trial first. */
+export const subscriptionPrice = (studentCount: number) => (studentCount >= 5 ? 350 : 0);
+export const TRIAL_DAYS = 14;
 
 export const topicProgress = (topics: { done: boolean }[]) =>
   topics.length ? Math.round((topics.filter((t) => t.done).length / topics.length) * 100) : 0;

@@ -25,9 +25,10 @@ describe("progress and money rules", () => {
 
 import { subscriptionPrice } from "@/lib/rules";
 describe("subscription", () => {
-  it("costs 290 up to 10 students and 500 above", () => {
-    expect(subscriptionPrice(10)).toBe(290);
-    expect(subscriptionPrice(11)).toBe(500);
+  it("is free below 5 students and 350 from 5", () => {
+    expect(subscriptionPrice(4)).toBe(0);
+    expect(subscriptionPrice(5)).toBe(350);
+    expect(subscriptionPrice(12)).toBe(350);
   });
 });
 
