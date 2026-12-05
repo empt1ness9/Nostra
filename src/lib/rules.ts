@@ -41,7 +41,7 @@ export type Currency = keyof typeof CURRENCIES;
 const display: { currency: Currency; timeZone: string | null } = { currency: "RUB", timeZone: null };
 export function setDisplaySettings(s: { currency: Currency; timeZone: string | null }) { display.currency = s.currency; display.timeZone = s.timeZone; }
 export const rub = (n: number) => {
-  const num = n.toLocaleString("ru-RU").replace(/,/g, " ");
+  const num = n.toLocaleString("ru-RU").replace(/[\u00a0\u202f,]/g, " ");
   return display.currency === "USD" || display.currency === "EUR" ? `${CURRENCIES[display.currency]}${num}` : `${num} ${CURRENCIES[display.currency]}`;
 };
 export const minutes = (t: string) => {
@@ -68,7 +68,6 @@ export const mondayOf = (s: string) => {
 export const todayIso = (now = new Date()) => display.timeZone ? new Intl.DateTimeFormat("en-CA", { timeZone: display.timeZone }).format(now) : iso(now);
 export const fmtDay = (s: string) => parseIso(s).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 
-/** Subscription: 290 ₽/month for up to 10 students, 500 ₽ for more. */
 /** Free below 5 students; the base plan is 350 per month from 5 students. New tutors get a free trial first. */
 export const subscriptionPrice = (studentCount: number) => (studentCount >= 5 ? 350 : 0);
 export const TRIAL_DAYS = 14;
